@@ -148,8 +148,8 @@ $pageData = $pageDataMap[$currentPage] ?? null; // null if page not found
 
 /* Enquiry popup — compact height, fix mobile (+91) overlap, hide needless scroll */
 #popupForm .dps-enquiry-modal {
-    width: min(400px, calc(100vw - 24px));
-    max-height: 78vh;
+    width: min(520px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
     overflow-x: hidden;
     overflow-y: auto;
     background: #fff;
@@ -338,7 +338,7 @@ $pageData = $pageDataMap[$currentPage] ?? null; // null if page not found
 @media (max-width: 480px) {
     #popupForm .dps-enquiry-modal {
         width: calc(100vw - 16px);
-        max-height: 82vh;
+        max-height: calc(100vh - 16px);
         padding: 12px 12px 10px;
         border-radius: 10px;
     }
