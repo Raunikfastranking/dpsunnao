@@ -7,13 +7,13 @@ Header set Access-Control-Allow-Headers "Content-Type, Authorization"
 </IfModule>
 
 # Production: redirect /Site requests to live site (skip localhost)
-RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)$ [NC]
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
 RewriteCond %{REQUEST_URI} ^/Site [NC]
 RewriteRule ^.*$ https://dpsunnao.com/? [R=301,L]
 
 # HTTPS redirect (skip localhost — use http://localhost/... without SSL issues)
 RewriteCond %{HTTPS} !=on
-RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)$ [NC]
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Friendly URL rewrites

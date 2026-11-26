@@ -1,9 +1,8 @@
 <?php
 // Central config for API base URL and JWT auth
-// Copy this file to config.php and fill in the real values.
-define('API_BASE_URL', 'https://example.com');
-define('DPS_UNNAO_BRANCH_ID', 0);
-define('API_JWT_TOKEN', 'your-jwt-token-here');
+define('API_BASE_URL', 'https://allenp.superhouseerp.com');
+define('DPS_UNNAO_BRANCH_ID', 8);
+define('API_JWT_TOKEN', 'hgutuyg758374tg5f3738y87gusdfjhgjh$@.hgjgjhikj');
 
 if (!function_exists('api_auth_headers')) {
     /**
