@@ -149,11 +149,12 @@ $endpoints = [
 // --- API response caching ---
 // All ~95 endpoints are cached to disk so every page load doesn't hit the remote API.
 $cacheFile = __DIR__ . '/cache/api_data.json';
-$cacheTime = 600; // 10 minutes
+$cacheTime = DPS_PAGE_CACHE_TTL;
 
 // Manual cache flush: open any page with ?flush_api_cache=dps_unnao_2026
-if (isset($_GET['flush_api_cache']) && $_GET['flush_api_cache'] === 'dps_unnao_2026' && file_exists($cacheFile)) {
-    unlink($cacheFile);
+// (clears every file in includes/cache/, not just this one)
+if (isset($_GET['flush_api_cache']) && $_GET['flush_api_cache'] === DPS_CACHE_FLUSH_KEY) {
+    dps_flush_caches();
 }
 
 $staleData = null;
