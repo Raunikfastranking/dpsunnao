@@ -34,4 +34,5 @@ RewriteRule ^(.+)$ $1.php [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}.php !-f
-RewriteRule ^([^/]+)/?$ page-template.php?page=$1 [NC,L,QSA]
+RewriteCond %{REQUEST_URI} !\.(jpg|jpeg|png|gif|css|js|pdf|svg|ico|webp|apk|zip|rar|txt|xml|json|mp4|webm|ogg|map|woff|woff2|ttf|eot)$ [NC]
+RewriteRule ^(.*)$ page-template.php?page=$1 [NC,L,QSA]
