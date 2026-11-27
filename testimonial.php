@@ -285,18 +285,21 @@ include "includes/apis.php";
                                             echo "<p>No data available</p>";
                                         } else {
                                             foreach ($videos as $video) {
-                                                $videoUrl = $video["media_url"] ?? '';
+                                                $videoUrl = $video["media_url"] ?? $video["page_link"] ?? '';
                                                 $embedUrl = "";
 
-                                                if (strpos($videoUrl, 'youtube') !== false) {
-                                                    // Extract video ID
-                                                    preg_match('/(youtu\.be\/|v=)([^&]+)/', $videoUrl, $matches);
-                                                    $videoId = $matches[2] ?? '';
-
-                                                    if ($videoId) {
-                                                        $embedUrl = "https://www.youtube.com/embed/" . $videoId;
-                                                    }
+                                                if (preg_match(
+                                                    '/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([^&\?\/]+)/i',
+                                                    $videoUrl,
+                                                    $matches
+                                                )) {
+                                                    $embedUrl = "https://www.youtube.com/embed/" . $matches[1];
+                                                } elseif (preg_match('/[?&]list=([^&]+)/', $videoUrl, $matches)) {
+                                                    // YouTube playlist URL
+                                                    $embedUrl = "https://www.youtube.com/embed/videoseries?list=" . $matches[1];
                                                 }
+
+                                                if (empty($embedUrl)) continue;
                                                 ?>
                                                 <li>
                                                     <div class="w-full rounded-2xl shadow-lg sm:p-5 p-2">
