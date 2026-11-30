@@ -7,7 +7,7 @@ $branchId = 8; // Keep as 3, as you've confirmed this works
 
 // --- Simple Caching ---
 $cacheFile = __DIR__ . '/cache/grades_cache.json'; // Store in a 'cache' subdirectory
-$cacheTime = 3600; // Cache for 1 hour (3600 seconds)
+$cacheTime = DPS_AUX_CACHE_TTL;
 
 // Check if cache exists and is fresh
 if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $cacheTime) {
@@ -70,7 +70,8 @@ if (isset($json['status']) && $json['status'] === 'success' && isset($json['data
     if (!is_dir($cacheDir)) {
         mkdir($cacheDir, 0755, true); // Create directory if it doesn't exist
     }
-    file_put_contents($cacheFile, json_encode($gradeData));
+    file_put_contents($cacheFile . '.tmp', json_encode($gradeData), LOCK_EX);
+    rename($cacheFile . '.tmp', $cacheFile);
     
     return $gradeData;
 }
