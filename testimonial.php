@@ -238,7 +238,7 @@ include "includes/apis.php";
                                 <li class="tab-link" data-tab="tab-2">Video Testimonials</li>
                             </ul>
 
-                            <div id="tab-1" class="tab-content current Testimonials">
+                            <div id="tab-1" class="tab-content current Testimonials relative">
                                 <div class=" overflow-hidden mt-1" data-glide-el="track">
                                     <ul class="glide__slides">
                                         <?php
@@ -271,12 +271,26 @@ include "includes/apis.php";
                                         ?>
                                     </ul>
                                 </div>
+                                <!-- Controls -->
+                                <div class="absolute left-0 items-center justify-between w-full h-0 px-2 sm:px-4 top-1/2 -translate-y-1/2 flex pointer-events-none z-10"
+                                    data-glide-el="controls">
+                                    <button
+                                        class="pointer-events-auto inline-flex items-center justify-center relative sm:right-[40px] right-[6px] bg-white hover:bg-[#FED72B] w-8 h-8 lg:w-10 lg:h-10 transition duration-300 border border-gray-300 rounded-full shadow-md text-[#005224] focus-visible:outline-none"
+                                        data-glide-dir="<" aria-label="prev slide">
+                                        <i class="fa-solid fa-angle-left text-[#005224]"></i>
+                                    </button>
+                                    <button
+                                        class="pointer-events-auto inline-flex items-center justify-center relative sm:left-[40px] left-[6px] bg-white hover:bg-[#FED72B] w-8 h-8 lg:w-10 lg:h-10 transition duration-300 border border-gray-300 rounded-full shadow-md text-[#005224] focus-visible:outline-none"
+                                        data-glide-dir=">" aria-label="next slide">
+                                        <i class="fa-solid fa-angle-right text-[#005224]"></i>
+                                    </button>
+                                </div>
                             </div>
 
-                            <div id="tab-2" class="tab-content Testimonials2">
+                            <div id="tab-2" class="tab-content Testimonials2 relative">
                                 <div class=" overflow-hidden mt-1" data-glide-el="track">
                                     <ul
-                                        class="mt-1 relative w-full overflow-hidden p-0 pb-5 whitespace-no-wrap flex gap-3 flex-no-wrap">
+                                        class="glide__slides mt-1 relative w-full overflow-hidden p-0 pb-5 whitespace-no-wrap flex gap-3 flex-no-wrap">
 
                                         <?php
                                       
@@ -314,6 +328,20 @@ include "includes/apis.php";
 
 
                                     </ul>
+                                </div>
+                                <!-- Controls -->
+                                <div class="absolute left-0 items-center justify-between w-full h-0 px-2 sm:px-4 top-1/2 -translate-y-1/2 flex pointer-events-none z-10"
+                                    data-glide-el="controls">
+                                    <button
+                                        class="pointer-events-auto inline-flex items-center justify-center relative sm:right-[40px] right-[6px] bg-white hover:bg-[#FED72B] w-8 h-8 lg:w-10 lg:h-10 transition duration-300 border border-gray-300 rounded-full shadow-md text-[#005224] focus-visible:outline-none"
+                                        data-glide-dir="<" aria-label="prev slide">
+                                        <i class="fa-solid fa-angle-left text-[#005224]"></i>
+                                    </button>
+                                    <button
+                                        class="pointer-events-auto inline-flex items-center justify-center relative sm:left-[40px] left-[6px] bg-white hover:bg-[#FED72B] w-8 h-8 lg:w-10 lg:h-10 transition duration-300 border border-gray-300 rounded-full shadow-md text-[#005224] focus-visible:outline-none"
+                                        data-glide-dir=">" aria-label="next slide">
+                                        <i class="fa-solid fa-angle-right text-[#005224]"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -369,49 +397,28 @@ include "includes/apis.php";
             tab.addEventListener('click', function () {
                 const tabId = this.getAttribute('data-tab');
 
-               
                 document.querySelectorAll('.tab-link').forEach(link => link.classList.remove('current'));
                 this.classList.add('current');
 
-               
-                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('current'));
-                document.getElementById(tabId).classList.add('current');
+                document.querySelectorAll('.tab-content').forEach(tabContent => tabContent.classList.remove('current'));
+                const activeContent = document.getElementById(tabId);
+                if (activeContent) {
+                    activeContent.classList.add('current');
+                }
 
-                
                 if (tabId === 'tab-2' && !glide2Initialized) {
                     const glide2 = initGlide('.Testimonials2', 2);
                     glide2.mount();
                     glide2Initialized = true;
                 }
-            });
-        });
-    </script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const tabs = document.querySelectorAll(".tab-link");
-            const contents = document.querySelectorAll(".tab-content");
 
-            tabs.forEach(tab => {
-                tab.addEventListener("click", function () {
-                    const tabId = this.getAttribute("data-tab");
-
-                    
-                    tabs.forEach(t => t.classList.remove("current"));
-                    contents.forEach(c => c.classList.remove("current"));
-
-                   
-                    this.classList.add("current");
-                    document.getElementById(tabId).classList.add("current");
-
-                   
-                    if (tabId !== "tab-2") {
-                        const videos = document.querySelectorAll("#tab-2 video");
-                        videos.forEach(video => {
-                            video.pause();
-                            video.currentTime = 0;
-                        });
-                    }
-                });
+                if (tabId !== "tab-2") {
+                    const videos = document.querySelectorAll("#tab-2 video");
+                    videos.forEach(video => {
+                        video.pause();
+                        video.currentTime = 0;
+                    });
+                }
             });
         });
     </script>
