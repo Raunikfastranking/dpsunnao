@@ -6,7 +6,7 @@ $branchId = 8;
 
 // --- Simple Caching (same pattern as grade-api.php) ---
 $cacheFile = __DIR__ . '/cache/cities_cache.json';
-$cacheTime = DPS_AUX_CACHE_TTL;
+$cacheTime = 86400; // 24 hours – city list changes very rarely
 
 if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $cacheTime) {
     $cachedData = json_decode(file_get_contents($cacheFile), true);

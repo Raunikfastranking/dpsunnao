@@ -50,164 +50,21 @@ require_once __DIR__ . '/includes/gallery-year-widget.php';
 $pageSlug = $_GET['page'] ?? 'home';
 $pageSlug = preg_replace('/\.php$/i', '', $pageSlug);
 $pageSlug = trim($pageSlug, '/');
+$pageApiUrl = "https://dps.allenhouseschools.com/api/pages/$pageSlug";
 
-require_once __DIR__ . '/proxy/config.php';
-
-function dps_fetch_cms_slug(string $cand) {
-    $url = "https://dps.allenhouseschools.com/api/pages/" . urlencode($cand);
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 8,
-        CURLOPT_CONNECTTIMEOUT => 4,
-        CURLOPT_SSL_VERIFYPEER => false,
-        CURLOPT_HTTPHEADER     => api_auth_headers(),
-    ]);
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    if ($httpCode === 200 && !empty($response)) {
-        $json = json_decode($response, true);
-        if (!empty($json['data'])) {
-            return $json;
-        }
-    }
-    return null;
+// Fetch page data
+$pageResponse = @file_get_contents($pageApiUrl, false, stream_context_create([
+    'http' => ['header' => implode("\r\n", api_auth_headers()), 'ignore_errors' => true, 'timeout' => 20],
+    'ssl' => ['verify_peer' => false, 'verify_peer_name' => false],
+]));
+if ($pageResponse === false || empty($pageResponse)) {
+    header("HTTP/1.0 404 Not Found");
+    include "404.php";
+    exit;
 }
 
-function dps_cms_index_path(): string {
-    $dir = __DIR__ . '/includes/cache';
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0755, true);
-    }
-    return $dir . '/cms_pages_index.json';
-}
-
-/** Slim index of all CMS page slugs (slug+branch only — full list is ~90MB). */
-function dps_load_cms_index(bool $force = false): ?array {
-    @ini_set('memory_limit', '512M');
-    $file = dps_cms_index_path();
-    $ttl  = defined('DPS_CMS_INDEX_TTL') ? DPS_CMS_INDEX_TTL : 180;
-    if (!$force && is_file($file) && (time() - (int)@filemtime($file)) < $ttl) {
-        $idx = json_decode((string)@file_get_contents($file), true);
-        if (is_array($idx)) {
-            return $idx;
-        }
-    }
-    $ch = curl_init("https://dps.allenhouseschools.com/api/pages");
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 30,
-        CURLOPT_CONNECTTIMEOUT => 8,
-        CURLOPT_SSL_VERIFYPEER => false,
-        CURLOPT_HTTPHEADER     => api_auth_headers(),
-    ]);
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    if ($httpCode === 200 && $response) {
-        $j = json_decode($response, true);
-        if (!empty($j['data']) && is_array($j['data'])) {
-            $idx = [];
-            foreach ($j['data'] as $p) {
-                $s = (string)($p['slug'] ?? '');
-                if ($s !== '') {
-                    $idx[] = ['s' => $s, 'b' => (int)($p['branch_id'] ?? 0)];
-                }
-            }
-            if ($idx) {
-                @file_put_contents($file, json_encode($idx));
-                return $idx;
-            }
-        }
-    }
-    if (is_file($file)) {
-        $idx = json_decode((string)@file_get_contents($file), true);
-        return is_array($idx) ? $idx : null;
-    }
-    return null;
-}
-
-/** Resolve a requested URL slug to a real CMS slug. Prefers this branch's
- *  pages, then any branch (pages API is not branch-scoped). */
-function dps_resolve_cms_slug(string $slug): ?string {
-    $want = strtolower(trim($slug, "/- "));
-    if ($want === '') {
-        return null;
-    }
-    $idx = dps_load_cms_index(false);
-    $match = dps_match_cms_slug($idx, $want);
-    if (!$match) {
-        // Index miss — page may have been created in CMS just now. Force one
-        // fresh index fetch, throttled to once per 60s to keep 404s cheap.
-        $lock = dps_cms_index_path() . '.lock';
-        if (!is_file($lock) || (time() - (int)@filemtime($lock)) > 60) {
-            @touch($lock);
-            $match = dps_match_cms_slug(dps_load_cms_index(true), $want);
-        }
-    }
-    return $match;
-}
-
-function dps_match_cms_slug(?array $idx, string $want): ?string {
-    if (!is_array($idx)) {
-        return null;
-    }
-    $own = defined('DPS_UNNAO_BRANCH_ID') ? (int)DPS_UNNAO_BRANCH_ID : 8;
-    $match = ['e4' => null, 'p4' => null, 'c4' => null, 'e' => null, 'p' => null, 'c' => null];
-    foreach ($idx as $p) {
-        $s = strtolower(trim((string)$p['s'], '- '));
-        if ($s === '') {
-            continue;
-        }
-        $bOwn = ($p['b'] === $own);
-        if ($s === $want) {
-            if ($bOwn) {
-                return $p['s'];
-            }
-            $match['e'] = $match['e'] ?: $p['s'];
-        } elseif (strpos($s, $want . '-') === 0) {
-            $match[$bOwn ? 'p4' : 'p'] = $match[$bOwn ? 'p4' : 'p'] ?: $p['s'];
-        } elseif (strpos($s, $want) !== false) {
-            $match[$bOwn ? 'c4' : 'c'] = $match[$bOwn ? 'c4' : 'c'] ?: $p['s'];
-        }
-    }
-    return $match['e'] ?: $match['p4'] ?: $match['p'] ?: $match['c4'] ?: $match['c'];
-}
-
-function fetchCmsPageData($slug) {
-    $candidates = [
-        $slug,
-        basename($slug),
-        $slug . '-page-unnao',
-        $slug . '-unnao',
-        $slug . '-dpsu',
-        $slug . '-page',
-        str_replace('/', '-', $slug),
-        $slug . '-',
-        rtrim($slug, '-')
-    ];
-    $candidates = array_unique(array_filter($candidates));
-
-    foreach ($candidates as $cand) {
-        $json = dps_fetch_cms_slug($cand);
-        if ($json) {
-            return $json;
-        }
-    }
-
-    $resolved = dps_resolve_cms_slug($slug);
-    if ($resolved && !in_array($resolved, $candidates, true)) {
-        return dps_fetch_cms_slug($resolved);
-    }
-    return null;
-}
-
-$pageData2 = fetchCmsPageData($pageSlug);
-
-if (!$pageData2 || empty($pageData2['data'])) {
+$pageData2 = json_decode($pageResponse, true);
+if (!isset($pageData2['data']) || empty($pageData2['data'])) {
     header("HTTP/1.0 404 Not Found");
     include "404.php";
     exit;
@@ -362,11 +219,6 @@ $heading = $pageData2['data']['sections'][0]['content_heading'] ?? '';
             echo '<p id="pageTemplateGalleryNoResults" class="hidden text-center text-gray-500 mt-4 text-sm sm:text-base">No matching galleries found.</p>';
             echo '</section>';
             echo '</div>';
-            echo '</div>';
-        } else {
-            // Optional: Show message when no gallery should be displayed
-            echo '<div class="container mx-auto px-4 py-8 text-gray-400 text-center">';
-            echo 'No gallery content configured for this page.';
             echo '</div>';
         }
         ?>

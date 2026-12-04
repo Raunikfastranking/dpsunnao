@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/proxy/config.php';
 
 // --- Simple Caching (same pattern as grade-api.php) ---
 $cacheFile = __DIR__ . '/cache/sessions_cache.json';
-$cacheTime = DPS_AUX_CACHE_TTL;
+$cacheTime = 3600; // 1 hour
 
 if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $cacheTime) {
     $cachedData = json_decode(file_get_contents($cacheFile), true);

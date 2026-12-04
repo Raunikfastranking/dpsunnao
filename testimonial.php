@@ -2,6 +2,73 @@
 include "includes/apis.php";
   $videos = $testimonial_data['data']['sections'][2]['resolved_content']['media'] ?? [];
 
+  // Resolve a testimonial media/page URL into an embeddable player.
+  // Supports YouTube (watch/shorts/live/embed/playlists), Instagram (reel/p/tv),
+  // Facebook (videos/watch/fb.watch/reels), Vimeo and direct video files.
+  function testimonial_embed(string $videoUrl): ?array
+  {
+      $videoUrl = trim($videoUrl);
+      if ($videoUrl === '') {
+          return null;
+      }
+
+      // YouTube: watch, youtu.be, embed, shorts, live
+      if (preg_match(
+          '/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([^&\?\/]+)/i',
+          $videoUrl,
+          $m
+      )) {
+          return [
+              'type'     => 'iframe',
+              'url'      => 'https://www.youtube.com/embed/' . $m[1],
+              'vertical' => stripos($videoUrl, '/shorts/') !== false,
+          ];
+      }
+
+      // YouTube playlist
+      if (stripos($videoUrl, 'youtube.com') !== false
+          && preg_match('/[?&]list=([^&]+)/', $videoUrl, $m)) {
+          return [
+              'type' => 'iframe',
+              'url'  => 'https://www.youtube.com/embed/videoseries?list=' . $m[1],
+          ];
+      }
+
+      // Instagram: /reel/, /reels/, /p/, /tv/
+      if (preg_match('#instagram\.com/(reels?|p|tv)/([A-Za-z0-9_-]+)#i', $videoUrl, $m)) {
+          $kind = strtolower($m[1]) === 'reels' ? 'reel' : strtolower($m[1]);
+          return [
+              'type'     => 'iframe',
+              'url'      => "https://www.instagram.com/{$kind}/{$m[2]}/embed",
+              'vertical' => true,
+          ];
+      }
+
+      // Facebook: /watch?v=, /{page}/videos/{id}, /reel/{id}, fb.watch
+      if (preg_match('#(?:facebook\.com|fb\.watch)#i', $videoUrl)) {
+          return [
+              'type'     => 'iframe',
+              'url'      => 'https://www.facebook.com/plugins/video.php?href=' . rawurlencode($videoUrl) . '&show_text=false',
+              'vertical' => (bool) preg_match('#/reels?/#i', $videoUrl),
+          ];
+      }
+
+      // Vimeo
+      if (preg_match('#vimeo\.com/(\d+)#i', $videoUrl, $m)) {
+          return [
+              'type' => 'iframe',
+              'url'  => 'https://player.vimeo.com/video/' . $m[1],
+          ];
+      }
+
+      // Direct video files → native <video> player
+      if (preg_match('/\.(mp4|webm|ogg|ogv|mov|m4v)(\?.*)?$/i', $videoUrl)) {
+          return ['type' => 'video', 'url' => $videoUrl];
+      }
+
+      // Fallback: embed the URL as-is so no video is silently dropped
+      return ['type' => 'iframe', 'url' => $videoUrl];
+  }
 ?>
 <html lang="en">
 
@@ -300,25 +367,23 @@ include "includes/apis.php";
                                         } else {
                                             foreach ($videos as $video) {
                                                 $videoUrl = $video["media_url"] ?? $video["page_link"] ?? '';
-                                                $embedUrl = "";
+                                                $embed = testimonial_embed($videoUrl);
 
-                                                if (preg_match(
-                                                    '/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([^&\?\/]+)/i',
-                                                    $videoUrl,
-                                                    $matches
-                                                )) {
-                                                    $embedUrl = "https://www.youtube.com/embed/" . $matches[1];
-                                                } elseif (preg_match('/[?&]list=([^&]+)/', $videoUrl, $matches)) {
-                                                    // YouTube playlist URL
-                                                    $embedUrl = "https://www.youtube.com/embed/videoseries?list=" . $matches[1];
-                                                }
-
-                                                if (empty($embedUrl)) continue;
+                                                if (empty($embed)) continue;
                                                 ?>
                                                 <li>
                                                     <div class="w-full rounded-2xl shadow-lg sm:p-5 p-2">
-                                                        <iframe class="w-[100%] h-[300px]" src="<?php echo $embedUrl; ?>"
-                                                            allowfullscreen></iframe>
+                                                        <?php if ($embed['type'] === 'video') { ?>
+                                                            <video class="w-[100%] h-[300px]" controls
+                                                                preload="metadata"
+                                                                src="<?php echo htmlspecialchars($embed['url']); ?>"></video>
+                                                        <?php } else { ?>
+                                                            <iframe
+                                                                class="w-[100%] h-[300px]"
+                                                                src="<?php echo htmlspecialchars($embed['url']); ?>"
+                                                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                                                                allowfullscreen></iframe>
+                                                        <?php } ?>
                                                     </div>
                                                 </li>
                                             <?php
