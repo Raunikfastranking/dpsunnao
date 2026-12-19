@@ -18,28 +18,16 @@ $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
 
 if ($response === false || $httpCode !== 200) {
-    echo "<option value=''>Error fetching grades</option>";
-    exit;
+    return [];
 }
 
 $data = json_decode($response, true);
 
 if (!is_array($data) || !isset($data['status']) || $data['status'] !== 'success') {
-    echo "<option value=''>Invalid API response</option>";
-    exit;
+    return [];
 }
 
 // Grades are paginated → inner list in data.data
 $grades = $data['data']['data'] ?? $data['data'] ?? [];
 
-if (empty($grades)) {
-    echo "<option value=''>No grades available</option>";
-    exit;
-}
-
-foreach ($grades as $grade) {
-    $gradeValue = trim($grade['grades'] ?? '');
-    if ($gradeValue === '') continue;
-    echo "<option value='" . htmlspecialchars($gradeValue, ENT_QUOTES, 'UTF-8') . "'>"
-         . htmlspecialchars($gradeValue, ENT_QUOTES, 'UTF-8') . "</option>";
-}
+return is_array($grades) ? $grades : [];

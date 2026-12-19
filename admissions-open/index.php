@@ -6,6 +6,8 @@ include "api.php";
 <html lang="en">
 
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title><?= $landing_data['data']['title'] ?? "" ?></title>
   <meta name="description" content="<?= $landing_data['data']['meta_description'] ?? "" ?>">
   <meta name="keywords" content="<?= $landing_data['data']['meta_keywords'] ?? "" ?>">
@@ -355,7 +357,7 @@ include "api.php";
       <!-- About Us -->
       <section class="my-10 bg-[#014828] px-5 py-10 sm:my-[60px] sm:px-[100px]">
         <div class="mx-auto flex max-w-[1280px] flex-col items-center justify-center gap-10 lg:flex-row">
-          <div data-aos="fade-left" class="w-full text-center text-white lg:w-1/2 lg:text-left">
+          <div data-aos="fade-left" class="about-us-content w-full text-center text-white lg:w-1/2 lg:text-left">
             <!-- <h2 class="text-3xl font-bold sm:text-5xl">About Us</h2>
             <p class="mt-4 text-base sm:text-lg">
               Delhi Public School Unnao has established itself as a beacon of <br>
@@ -373,7 +375,7 @@ include "api.php";
             <p class="mt-2 hidden text-lg sm:block">
               Fill out the form above to kickstart the DPS admission process!
             </p> -->
-            <?= $landing_data['data']['sections'][3]['columns'][0]['content'] ?? "" ?>
+            <?= preg_replace('/<br\b[^>]*>/i', ' $0', $landing_data['data']['sections'][3]['columns'][0]['content'] ?? "") ?>
             <a href="#enquiryForm">
             <button
               class="mt-10 hidden w-1/3 rounded-full bg-white px-6 py-3 font-bold text-[#014828] lg:block text-lg">
@@ -404,8 +406,8 @@ include "api.php";
                     <div class="relative flex flex-col items-center gap-5 py-5 px-5">
                       <img src="<?= $api_url ?>/<?= $data['image_url'] ?? "" ?>" alt="<?= cms_image_alt($data, strip_tags($data['title'] ?? '')); ?>"
                         class="mx-auto" />
-                      <div class="mt-5 text-center">
-                        <p class="relative z-10 text-lg text-black sm:px-20">
+                      <div class="mt-5 text-center sm:px-20 px-1">
+                        <p class="relative z-10 text-lg text-black">
                           <?= $data['description'] ?? '' ?>
                         </p>
                       </div>
@@ -455,7 +457,7 @@ include "api.php";
       <section class="py-12">
         <div class="max-w-6xl mx-auto grid lg:grid-cols-3 grid-cols-2  gap-6 px-4">
           <!-- Card 1 -->
-          <div class="relative rounded-lg overflow-hidden shadow-md lg:mt-0 mt-4">
+          <div class="relative rounded-lg overflow-hidden shadow-md sm:mt-0 mt-4">
             <img src="./assets/images/greenbg-card.png" alt="Students"
               class="w-full h-full object-cover absolute inset-0">
             <div class="relative flex flex-col p-4 text-white">
@@ -468,7 +470,7 @@ include "api.php";
             </div>
           </div>
           <!-- Card 2 -->
-          <div class="relative rounded-lg overflow-hidden shadow-md lg:mt-0 mt-4">
+          <div class="relative rounded-lg overflow-hidden shadow-md sm:mt-0 mt-4">
             <img src="./assets/images/yellowbg-card.png" alt="Students"
               class="w-full h-full object-cover absolute inset-0">
             <div class="relative flex flex-col p-4 text-[#014828]">
@@ -479,7 +481,7 @@ include "api.php";
             </div>
           </div>
           <!-- Card 3 -->
-          <div class="relative rounded-lg overflow-hidden shadow-md lg:mt-0 mt-4">
+          <div class="relative rounded-lg overflow-hidden shadow-md sm:mt-0 mt-4">
             <img src="./assets/images/greenbg-card.png" alt="Students"
               class="w-full h-full object-cover absolute inset-0">
             <div class="relative flex flex-col p-4 text-white">
@@ -489,10 +491,10 @@ include "api.php";
               <?= $landing_data['data']['sections'][6]['resolved_content']['media'][2]['content'] ?? "" ?>
             </div>
           </div>
-          <!-- Wrap 2nd row inside a flex col-span-3 -->
-          <div class="lg:col-span-3 lg:flex justify-center gap-6">
+          <!-- Wrap 2nd row inside a flex col-span-3 (contents = cards join the grid on mobile) -->
+          <div class="contents sm:col-span-3 sm:flex sm:justify-center sm:gap-6">
             <!-- Card 4 -->
-            <div class="relative rounded-lg overflow-hidden shadow-md lg:mt-0 mt-4 w-full lg:max-w-sm">
+            <div class="relative rounded-lg overflow-hidden shadow-md sm:mt-0 mt-4 w-full lg:max-w-sm">
               <img src="./assets/images/yellowbg-card.png" alt="Students"
                 class="w-full h-full object-cover absolute inset-0">
               <div class="relative flex flex-col p-4 text-[#014828]">
@@ -503,7 +505,7 @@ include "api.php";
               </div>
             </div>
             <!-- Card 5 -->
-            <div class="relative rounded-lg overflow-hidden shadow-md lg:mt-0 mt-4 w-full lg:max-w-sm">
+            <div class="relative rounded-lg overflow-hidden shadow-md sm:mt-0 mt-4 w-full lg:max-w-sm col-span-2">
               <img src="./assets/images/greenbg-card.png" alt="Students"
                 class="w-full h-full object-cover absolute inset-0">
               <div class="relative flex flex-col p-4 text-white">
@@ -524,7 +526,7 @@ include "api.php";
           <h2 class="mb-10 text-center text-3xl font-bold text-[#014828] sm:text-[60px]">
             <?= $landing_data['data']['sections'][7]['content_heading'] ?? "" ?>
           </h2>
-          <div class="grid grid-cols-2 gap-5 lg:grid-cols-4">
+          <div class="grid grid-cols-2 gap-5 sm:grid-cols-4">
             <?php
             foreach ($landing_data['data']['sections'][7]['resolved_content']['media'] as $data) {
               ?>
@@ -550,28 +552,28 @@ include "api.php";
             class="mb-10 text-center text-3xl font-bold text-[#014828]">
             Life At DPS
           </h2>
-          <div class="flex gap-5">
-            <div>
-              <img src="<?= $api_url ?>/<?= $landing_data['data']['sections'][8]['resolved_content']['media'][0]['media_file'] ?? "" ?>" alt="<?= cms_image_alt($landing_data['data']['sections'][8]['resolved_content']['media'][0] ?? [], 'Life at DPS 1'); ?>" />
+          <div class="flex flex-col gap-4 sm:flex-row sm:gap-5">
+            <div class="min-w-0">
+              <img src="<?= $api_url ?>/<?= $landing_data['data']['sections'][8]['resolved_content']['media'][0]['media_file'] ?? "" ?>" alt="<?= cms_image_alt($landing_data['data']['sections'][8]['resolved_content']['media'][0] ?? [], 'Life at DPS 1'); ?>" class="w-full h-auto" />
             </div>
-            <div>
+            <div class="min-w-0">
               <div>
-                <img src="<?= $api_url ?>/<?= $landing_data['data']['sections'][8]['resolved_content']['media'][1]['media_file'] ?? "" ?>" alt="<?= cms_image_alt($landing_data['data']['sections'][8]['resolved_content']['media'][1] ?? [], 'Life at DPS 2'); ?>" />
+                <img src="<?= $api_url ?>/<?= $landing_data['data']['sections'][8]['resolved_content']['media'][1]['media_file'] ?? "" ?>" alt="<?= cms_image_alt($landing_data['data']['sections'][8]['resolved_content']['media'][1] ?? [], 'Life at DPS 2'); ?>" class="w-full h-auto" />
               </div>
-              <div class="mt-5 flex gap-5">
-                <div><img src="<?= $api_url ?>/<?= $landing_data['data']['sections'][8]['resolved_content']['media'][2]['media_file'] ?? "" ?>" alt="<?= cms_image_alt($landing_data['data']['sections'][8]['resolved_content']['media'][2] ?? [], 'Life at DPS 3'); ?>" /></div>
-                <div><img src="<?= $api_url ?>/<?= $landing_data['data']['sections'][8]['resolved_content']['media'][3]['media_file'] ?? "" ?>" alt="<?= cms_image_alt($landing_data['data']['sections'][8]['resolved_content']['media'][3] ?? [], 'Life at DPS 4'); ?>" /></div>
+              <div class="mt-4 flex gap-4 sm:mt-5 sm:gap-5">
+                <div class="min-w-0"><img src="<?= $api_url ?>/<?= $landing_data['data']['sections'][8]['resolved_content']['media'][2]['media_file'] ?? "" ?>" alt="<?= cms_image_alt($landing_data['data']['sections'][8]['resolved_content']['media'][2] ?? [], 'Life at DPS 3'); ?>" class="w-full h-auto" /></div>
+                <div class="min-w-0"><img src="<?= $api_url ?>/<?= $landing_data['data']['sections'][8]['resolved_content']['media'][3]['media_file'] ?? "" ?>" alt="<?= cms_image_alt($landing_data['data']['sections'][8]['resolved_content']['media'][3] ?? [], 'Life at DPS 4'); ?>" class="w-full h-auto" /></div>
               </div>
             </div>
-            <div>
-              <img src="<?= $api_url ?>/<?= $landing_data['data']['sections'][8]['resolved_content']['media'][4]['media_file'] ?? "" ?>" alt="<?= cms_image_alt($landing_data['data']['sections'][8]['resolved_content']['media'][4] ?? [], 'Life at DPS 5'); ?>" />
+            <div class="min-w-0">
+              <img src="<?= $api_url ?>/<?= $landing_data['data']['sections'][8]['resolved_content']['media'][4]['media_file'] ?? "" ?>" alt="<?= cms_image_alt($landing_data['data']['sections'][8]['resolved_content']['media'][4] ?? [], 'Life at DPS 5'); ?>" class="w-full h-auto" />
             </div>
           </div>
         </div>
       </section>
 
        <!-- Registration Banner -->
-      <section class="relative flex h-[600px] w-full items-center justify-center">
+      <section class="relative flex min-h-[480px] w-full items-center justify-center py-10 sm:h-[600px]">
         <img src="./assets/images/registration.png" alt="School Event"
           class="absolute inset-0 h-full w-full object-cover" />
         <div class="absolute inset-0 bg-[#014828] opacity-70"></div>
@@ -585,7 +587,7 @@ include "api.php";
         </div>
         <div class="relative z-20  p-5 ">
         
-          <div class="mt-5 w-[50%]">
+          <div class="mt-5 w-full sm:w-[50%]">
           <a href="#enquiryForm"
             class="rounded-[25px] bg-[#FFF701] px-3 py-2 text-[13px] font-medium  transition-all hover:bg-[#fff] text-[#005427] sm:px-20 sm:py-3 sm:text-[16px] whitespace-nowrap">Enquire Now</a>
      
@@ -791,9 +793,10 @@ include "api.php";
   <script src="https://cdn.jsdelivr.net/npm/swiper/swiper-bundle.min.js"></script>
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>
-    AOS.init();
+    window.addEventListener('load', () => AOS.init());
   </script>
   <script>
+    window.addEventListener('load', () => {
     const swiper2 = new Swiper('.carousel2', {
       loop: true,
       spaceBetween: 20,
@@ -901,6 +904,14 @@ include "api.php";
       }
     });
 
+    // Swiper measures its container at init — if the Tailwind CDN or images
+    // finish styling later, slide widths go stale and content clips.
+    // Re-measure once everything has settled.
+    const refreshSwipers = () => [swiper2, swiper3, swiper4, ourToppers]
+      .forEach(s => s && s.update());
+    refreshSwipers();
+    setTimeout(refreshSwipers, 300);
+    });
   </script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {

@@ -18,29 +18,16 @@ $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
 
 if ($response === false || $httpCode !== 200) {
-    echo "<option value=''>Error fetching cities</option>";
-    exit;
+    return [];
 }
 
 $citiesData = json_decode($response, true);
 
 if (!is_array($citiesData) || !isset($citiesData['status']) || $citiesData['status'] !== 'success') {
-    echo "<option value=''>Invalid API response or failed request</option>";
-    exit;
+    return [];
 }
 
 // Extract the actual array of cities (new API puts them directly in 'data')
 $cities = $citiesData['data'] ?? [];
 
-if (!is_array($cities) || empty($cities)) {
-    echo "<option value=''>No cities available</option>";
-    exit;
-}
-
-// Output options using the correct key: 'name' (not 'CityName')
-foreach ($cities as $city) {
-    $cityName = trim($city['name'] ?? '');
-    if ($cityName === '') continue;
-    echo "<option value='" . htmlspecialchars($cityName, ENT_QUOTES, 'UTF-8') . "'>"
-         . htmlspecialchars($cityName, ENT_QUOTES, 'UTF-8') . "</option>";
-}
+return is_array($cities) ? $cities : [];
